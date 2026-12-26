@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="milk-tea-title">
+  <title id="milk-tea-title">一杯带笑脸的珍珠奶茶</title>
+  <defs>
+    <linearGradient id="tea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9B382"/>
+      <stop offset="1" stop-color="#D08C60"/>
+    </linearGradient>
+    <filter id="gouache" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.16  0 0 0 0 0.22  0 0 0 0.15 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clipped"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="clipped"/>
+      </feMerge>
+    </filter>
+    <clipPath id="straw-clip">
+      <path d="M149 81 L175 26 C179 17 193 22 189 32 L165 86 Z"/>
+    </clipPath>
+    <g id="pearl">
+      <circle r="8.4" fill="#3D2A3D"/>
+      <path d="M-4.2 -2.4 A 4.8 4.8 0 0 1 -0.9 -4.6" fill="none" stroke="#F6BD60" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <g filter="url(#gouache)">
+    <!-- Soft gouache swatch -->
+    <path d="M128 24 C164 22 200 40 219 72 C238 106 239 146 222 178 C204 211 168 232 128 232 C89 232 54 212 35 180 C16 148 19 107 38 75 C57 42 91 26 128 24 Z" fill="#FCE2B6" transform="rotate(8 128 128)"/>
+    <ellipse cx="128" cy="229" rx="57" ry="8" fill="#3D2A3D" opacity=".10"/>
+
+    <!-- Striped little straw, tucked behind the dome lid -->
+    <path d="M149 81 L175 26 C179 17 193 22 189 32 L165 86 Z" fill="#EE7863"/>
+    <g clip-path="url(#straw-clip)" fill="none" stroke="#FFF3DE" stroke-width="5.2" stroke-linecap="round">
+      <path d="M152 61 L174 71"/>
+      <path d="M160 44 L182 54"/>
+      <path d="M168 27 L190 37"/>
+    </g>
+    <path d="M149 81 L175 26 C179 17 193 22 189 32 L165 86 Z" fill="none" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+
+    <!-- Warm outlined steam wisps -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M96 84 C82 69 105 61 95 49 C89 40 99 35 106 41" stroke="#3D2A3D" stroke-width="13.5"/>
+      <path d="M96 84 C82 69 105 61 95 49 C89 40 99 35 106 41" stroke="#FFF9EE" stroke-width="7"/>
+      <path d="M122 72 C115 62 130 56 122 46 C117 39 124 35 129 39" stroke="#3D2A3D" stroke-width="12"/>
+      <path d="M122 72 C115 62 130 56 122 46 C117 39 124 35 129 39" stroke="#FFF9EE" stroke-width="6"/>
+    </g>
+
+    <!-- Clear dome lid -->
+    <path d="M72 90 C75 64 99 51 128 51 C157 51 181 64 184 90 Z" fill="#FFF9EE" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M88 76 C94 67 103 62 112 60" fill="none" stroke="#F6BD60" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+
+    <!-- Milk tea in the cup -->
+    <path d="M73 88 L87 211 C89 223 100 229 111 229 L145 229 C156 229 167 223 169 211 L183 88 Z" fill="url(#tea)" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M89 107 C91 138 95 167 100 195" fill="none" stroke="#FFF5E2" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+    <path d="M93 146 L96 169" fill="none" stroke="#FFF5E2" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+
+    <!-- Tapioca pearls clustered at the bottom -->
+    <use href="#pearl" transform="translate(106 181) scale(.94)"/>
+    <use href="#pearl" transform="translate(125 184) scale(1.0)"/>
+    <use href="#pearl" transform="translate(145 181) scale(.93)"/>
+    <use href="#pearl" transform="translate(98 196)"/>
+    <use href="#pearl" transform="translate(117 198)"/>
+    <use href="#pearl" transform="translate(137 197)"/>
+    <use href="#pearl" transform="translate(156 193) scale(.96)"/>
+    <use href="#pearl" transform="translate(108 213)"/>
+    <use href="#pearl" transform="translate(127 214) scale(1.02)"/>
+    <use href="#pearl" transform="translate(147 212)"/>
+
+    <!-- Creamy rim band -->
+    <rect x="68" y="82" width="120" height="19" rx="9.5" fill="#FFF9EE" stroke="#3D2A3D" stroke-width="6"/>
+    <path d="M80 88 C88 85 98 84 108 84" fill="none" stroke="#F6BD60" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+
+    <!-- Happy little face -->
+    <g>
+      <circle cx="107" cy="148" r="5.5" fill="#3D2A3D"/>
+      <circle cx="108.8" cy="146.1" r="2" fill="#FFF9EE"/>
+      <circle cx="149" cy="148" r="5.5" fill="#3D2A3D"/>
+      <circle cx="150.8" cy="146.1" r="2" fill="#FFF9EE"/>
+      <path d="M121 155 Q128 162.5 135 155" fill="none" stroke="#3D2A3D" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="94" cy="161" rx="9" ry="5.2" fill="#EE7863" opacity=".64"/>
+      <ellipse cx="162" cy="161" rx="9" ry="5.2" fill="#EE7863" opacity=".64"/>
+    </g>
+
+    <!-- Brand sparkle -->
+    <path d="M212 69 C214 77 217.6 80.6 226 83 C217.6 85.4 214 89 212 97 C210 89 206.4 85.4 198 83 C206.4 80.6 210 77 212 69 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="5" stroke-linejoin="round" transform="rotate(8 212 83)"/>
+    <circle cx="46" cy="116" r="4.6" fill="#EE7863"/>
+    <circle cx="58" cy="132" r="2.4" fill="#3D2A3D" opacity=".38"/>
+  </g>
+</svg>

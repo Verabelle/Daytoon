@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="cat-title">
+  <title id="cat-title">在鼠尾草绿软垫上蜷睡的小橘猫与弯月</title>
+  <defs>
+    <filter id="gouache" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" seed="73" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.16  0 0 0 0 0.22  0 0 0 0.15 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clipped"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="clipped"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F8BE86"/>
+      <stop offset="1" stop-color="#EFA66E"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#gouache)">
+    <!-- Warm oat gouache swatch -->
+    <path d="M128 24 C164 22 200 40 219 72 C238 106 239 146 222 178 C204 211 168 232 128 232 C89 232 54 212 35 180 C16 148 19 107 38 75 C57 42 91 26 128 24 Z" fill="#F9E5C2" transform="rotate(-16 128 128)"/>
+    <ellipse cx="128" cy="237" rx="92" ry="7" fill="#3D2A3D" opacity=".08"/>
+
+    <!-- Plump sage cushion -->
+    <ellipse cx="128" cy="205" rx="96" ry="31" fill="#7DA28B" stroke="#3D2A3D" stroke-width="6"/>
+    <ellipse cx="128" cy="190" rx="96" ry="31" fill="#A4C2A9" stroke="#3D2A3D" stroke-width="6"/>
+    <g fill="none" stroke="#DCE9D8" stroke-width="3.4" stroke-linecap="round" opacity=".9">
+      <path d="M95 228 L104 229.5"/>
+      <path d="M122 230.5 L133 230.5"/>
+      <path d="M150 229 L158 227.5"/>
+    </g>
+    <circle cx="48" cy="194" r="3.4" fill="#5F8873"/>
+    <circle cx="208" cy="194" r="3.4" fill="#5F8873"/>
+
+    <!-- Sleepy cat, grouped to sit snugly inside the cushion -->
+    <g transform="translate(5.24 13.28) scale(.92)">
+    <!-- Curled striped tail, tucked under the body -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M188 166 C218 177 202 215 151 214 C126 213 102 217 87 210 C77 205 69 193 75 185" stroke="#3D2A3D" stroke-width="28"/>
+      <path d="M188 166 C218 177 202 215 151 214 C126 213 102 217 87 210 C77 205 69 193 75 185" stroke="url(#fur)" stroke-width="17.5"/>
+      <path d="M87 210 C77 205 69 193 75 185" stroke="#FFF3DE" stroke-width="17.5"/>
+    </g>
+
+    <!-- Round sleeping body and tabby stripes -->
+    <path d="M103 171 C94 134 124 103 159 107 C194 109 213 144 199 176 C190 197 166 204 139 202 C116 201 103 191 103 171 Z" fill="url(#fur)" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <g fill="none" stroke="#3D2A3D" stroke-width="5.3" stroke-linecap="round" opacity=".92">
+      <path d="M151 116 Q155 125 150 135"/>
+      <path d="M171 120 Q178 129 172 143"/>
+      <path d="M190 136 Q197 145 191 158"/>
+    </g>
+    <path d="M126 121 C138 113 151 111 163 116" fill="none" stroke="#FFE0BB" stroke-width="4.8" stroke-linecap="round" opacity=".7"/>
+
+    <!-- Soft round cat head with two ears -->
+    <path d="M55 150 C50 133 54 115 64 105 C67 102 72 103 75 108 L83 123 C93 119 111 118 122 123 L130 110 C133 105 138 104 141 108 C151 119 156 136 151 153 C157 168 151 187 135 195 C121 202 91 202 76 194 C58 185 50 167 55 150 Z" fill="url(#fur)" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Inner ears -->
+    <path d="M64 116 Q66 109 70 112 L78 123 L67 129 Z" fill="#F4A098"/>
+    <path d="M141 116 Q139 109 135 112 L127 123 L138 129 Z" fill="#F4A098"/>
+    <!-- Forehead tabby stripes -->
+    <g fill="none" stroke="#3D2A3D" stroke-width="5.1" stroke-linecap="round" opacity=".92">
+      <path d="M92 125 Q93 130 95 136"/>
+      <path d="M103 122 L103 136"/>
+      <path d="M114 125 Q113 130 111 136"/>
+    </g>
+
+    <!-- Closed sleepy eyes, rosy cheeks and whiskers -->
+    <g fill="none" stroke="#3D2A3D" stroke-width="5.6" stroke-linecap="round">
+      <path d="M75 158 Q82 166 89 158"/>
+      <path d="M117 158 Q124 166 131 158"/>
+    </g>
+    <ellipse cx="67" cy="174" rx="9" ry="5.3" fill="#EE7863" opacity=".58"/>
+    <ellipse cx="139" cy="174" rx="9" ry="5.3" fill="#EE7863" opacity=".58"/>
+    <g fill="none" stroke="#3D2A3D" stroke-width="3.8" stroke-linecap="round">
+      <path d="M68 171 Q54 166 41 167"/>
+      <path d="M67 179 Q53 180 41 184"/>
+      <path d="M138 171 Q152 166 165 167"/>
+      <path d="M139 179 Q153 180 165 184"/>
+    </g>
+
+    <!-- Cream muzzle, coral nose and small sleeping mouth -->
+    <ellipse cx="94" cy="178" rx="15" ry="12.5" fill="#FFF3DE"/>
+    <ellipse cx="112" cy="178" rx="15" ry="12.5" fill="#FFF3DE"/>
+    <path d="M96.5 172 Q103 169 109.5 172 Q108 178 103 181 Q98 178 96.5 172 Z" fill="#EE7863" stroke="#3D2A3D" stroke-width="3.8" stroke-linejoin="round"/>
+    <g fill="none" stroke="#3D2A3D" stroke-width="4.2" stroke-linecap="round">
+      <path d="M103 181 Q102 187 95 186"/>
+      <path d="M103 181 Q104 187 111 186"/>
+    </g>
+    </g>
+
+    <!-- Honey crescent moon and little stars -->
+    <path d="M204 39 C184 45 173 65 180 83 C186 99 206 105 223 94 C206 96 194 83 193 67 C192 56 197 46 204 39 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M188 64 C188 57 191 51 196 47" fill="none" stroke="#FFF3DE" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+    <path d="M164 43 C166.4 51 169.6 54.2 177.5 56.5 C169.6 58.8 166.4 62 164 70 C161.6 62 158.4 58.8 150.5 56.5 C158.4 54.2 161.6 51 164 43 Z" fill="#EE7863" stroke="#3D2A3D" stroke-width="4.8" stroke-linejoin="round" transform="rotate(-10 164 56.5)"/>
+    <path d="M48 49 C50.2 56.6 53.2 59.6 61 62 C53.2 64.4 50.2 67.4 48 75 C45.8 67.4 42.8 64.4 35 62 C42.8 59.6 45.8 56.6 48 49 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="4.8" stroke-linejoin="round" transform="rotate(9 48 62)"/>
+    <circle cx="223" cy="113" r="3.8" fill="#EE7863"/>
+    <circle cx="35" cy="86" r="2.6" fill="#3D2A3D" opacity=".3"/>
+  </g>
+</svg>

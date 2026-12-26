@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="rain-title">
+  <title id="rain-title">小雨云下撑着珊瑚色雨伞</title>
+  <defs>
+    <filter id="gouache" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" seed="61" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.16  0 0 0 0 0.22  0 0 0 0.15 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clipped"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="clipped"/>
+      </feMerge>
+    </filter>
+    <g id="drop">
+      <path d="M0 -14 C4 -7 9 0 9 7 C9 14 5 18 0 18 C-5 18 -9 14 -9 7 C-9 0 -4 -7 0 -14 Z"/>
+      <path d="M-4.3 6.8 C-4.2 3.6 -2.7 1.4 -1.1 -0.8" fill="none" stroke="#FFF9EE" stroke-width="2.6" stroke-linecap="round" opacity=".68"/>
+    </g>
+    <clipPath id="canopy-clip">
+      <path d="M128 102 C170 102 205 128 222 167 Q197 193 174 163 Q151 193 128 168 Q105 193 82 163 Q59 193 36 167 C52 128 86 102 128 102 Z"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#gouache)">
+    <!-- Soft rain-sage gouache swatch -->
+    <path d="M128 24 C164 22 200 40 219 72 C238 106 239 146 222 178 C204 211 168 232 128 232 C89 232 54 212 35 180 C16 148 19 107 38 75 C57 42 91 26 128 24 Z" fill="#D9E8E2" transform="rotate(-24 128 128)"/>
+    <ellipse cx="128" cy="233" rx="54" ry="6" fill="#3D2A3D" opacity=".08"/>
+
+    <!-- Falling raindrops -->
+    <g stroke="#3D2A3D" stroke-width="5.2" stroke-linejoin="round">
+      <use href="#drop" transform="translate(43 103) rotate(-12) scale(.82)" fill="#6EA5AE"/>
+      <use href="#drop" transform="translate(73 98) rotate(-8) scale(.5)" fill="#8CB9B8"/>
+      <use href="#drop" transform="translate(197 108) rotate(-12) scale(.92)" fill="#6EA5AE"/>
+      <use href="#drop" transform="translate(27 134) rotate(-14) scale(.64)" fill="#8CB9B8"/>
+      <use href="#drop" transform="translate(228 141) rotate(-10) scale(.62)" fill="#6EA5AE"/>
+      <use href="#drop" transform="translate(35 199) rotate(-14) scale(.72)" fill="#6EA5AE"/>
+      <use href="#drop" transform="translate(219 195) rotate(-8) scale(.78)" fill="#8CB9B8"/>
+      <use href="#drop" transform="translate(53 226) rotate(-10) scale(.56)" fill="#6EA5AE"/>
+      <use href="#drop" transform="translate(208 228) rotate(-12) scale(.6)" fill="#6EA5AE"/>
+    </g>
+
+    <!-- Cream umbrella shaft with a hand-drawn hook -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 164 L128 222 C128 242 97 244 95 224 C94 217 99 212 105 215" stroke="#3D2A3D" stroke-width="14.5"/>
+      <path d="M128 164 L128 222 C128 242 97 244 95 224 C94 217 99 212 105 215" stroke="#FFF9EE" stroke-width="7.5"/>
+      <path d="M128 188 L128 199" stroke="#EE7863" stroke-width="7.5"/>
+    </g>
+
+    <!-- Little rain cloud with a face -->
+    <g transform="translate(4 -9)">
+      <path d="M65 90 C46 90 37 70 54 62 C51 42 75 30 94 45 C106 23 140 29 139 57 C163 52 176 74 162 88 C151 95 80 95 65 90 Z" fill="#B9D3D3" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M66 49 C75 40 88 39 96 46" fill="none" stroke="#EAF5F2" stroke-width="4.4" stroke-linecap="round" opacity=".9"/>
+      <path d="M146 69 C151 74 153 80 152 84" fill="none" stroke="#EAF5F2" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      <circle cx="92" cy="67" r="4.4" fill="#3D2A3D"/>
+      <circle cx="121" cy="67" r="4.4" fill="#3D2A3D"/>
+      <path d="M101 74 Q106.5 79.5 112 74" fill="none" stroke="#3D2A3D" stroke-width="4.6" stroke-linecap="round"/>
+      <ellipse cx="79" cy="75" rx="7.2" ry="4.2" fill="#EE7863" opacity=".56"/>
+      <ellipse cx="134" cy="75" rx="7.2" ry="4.2" fill="#EE7863" opacity=".56"/>
+    </g>
+
+    <!-- Scalloped coral-and-honey umbrella canopy -->
+    <path d="M128 102 C170 102 205 128 222 167 Q197 193 174 163 Q151 193 128 168 Q105 193 82 163 Q59 193 36 167 C52 128 86 102 128 102 Z" fill="#F6BD60"/>
+    <g clip-path="url(#canopy-clip)">
+      <path d="M18 90 L128 102 L82 163 L82 208 L18 208 Z" fill="#EE7863"/>
+      <path d="M128 102 L238 90 L238 208 L174 163 Z" fill="#EE7863"/>
+      <g fill="none" stroke="#FFF3DE" stroke-linecap="round" opacity=".8">
+        <path d="M66 143 C75 130 86 121 99 115" stroke-width="4.6"/>
+        <path d="M190 143 C183 131 174 122 162 115" stroke-width="4.6"/>
+        <path d="M113 114 C120 110 126 109 133 111" stroke-width="4.2"/>
+      </g>
+    </g>
+    <path d="M128 102 C170 102 205 128 222 167 Q197 193 174 163 Q151 193 128 168 Q105 193 82 163 Q59 193 36 167 C52 128 86 102 128 102 Z" fill="none" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M128 102 L82 163 M128 102 L174 163" fill="none" stroke="#3D2A3D" stroke-width="5.4" stroke-linecap="round"/>
+    <circle cx="128" cy="99.5" r="6.5" fill="#F6BD60" stroke="#3D2A3D" stroke-width="5"/>
+
+    <!-- Small colour notes -->
+    <circle cx="223" cy="102" r="3.8" fill="#F6BD60"/>
+  </g>
+</svg>

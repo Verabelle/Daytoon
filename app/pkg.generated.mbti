@@ -1,14 +1,83 @@
 // Generated file, DON'T EDIT IT
 package "verabelle/daytoon/app"
 
+import {
+  "moonbitlang/core/json",
+  "verabelle/daytoon/core",
+}
+
 // Values
+pub fn daytoon_add_photo(String) -> String
+
+pub fn daytoon_ai_request() -> String
+
 pub fn daytoon_boot(String, String) -> String
 
+pub fn daytoon_dispatch(String, String, String) -> String
+
+pub fn daytoon_export_json() -> String
+
 pub fn daytoon_snapshot() -> String
+
+pub fn daytoon_sync_editor(String) -> Unit
+
+pub fn daytoon_sync_settings(String) -> Unit
 
 // Errors
 
 // Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct AiConfig {
+  mut enabled : Bool
+  mut endpoint : String
+  mut model : String
+  mut api_key : String
+  mut prompt : String
+}
+
+pub(all) struct AppState {
+  mut entries : Array[@core.Entry]
+  mut today : String
+  mut year : Int32
+  mut month : Int32
+  mut selected_date : String
+  mut editor : EditorState?
+  mut ai : AiConfig
+  mut settings_open : Bool
+  mut settings_draft : AiConfig
+  mut settings_error : String
+  mut confirm : String
+  mut confirm_id : String
+  mut flash : String
+  mut search_open : Bool
+  mut search_query : String
+  mut search_active : Int32
+}
+
+pub(all) struct EditorState {
+  mut original_id : String
+  mut date : String
+  mut kind : String
+  mut title : String
+  mut body : String
+  mut mood : String
+  mut motif : String
+  mut photos : Array[@core.Photo]
+  mut cover : String
+  mut cover_source : String
+  mut created_at : String
+  mut seed : Int32
+  mut busy : Bool
+  mut ai_error : String
+  mut error : String
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct SavedState {
+  version : Int32
+  entries : Array[@core.Entry]
+  ai : AiConfig
+}
 
 // Type aliases
 

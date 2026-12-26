@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="daytoon-favicon-title">
+  <title id="daytoon-favicon-title">Daytoon</title>
+  <!-- Simplified logo mark for 16–32 px: bolder contours, no tiny doodles -->
+  <rect x="3" y="3" width="58" height="58" rx="18" fill="#EE7863"/>
+  <g transform="rotate(-12 24 26)">
+    <rect x="13.5" y="13.5" width="20" height="22" rx="4.5" fill="#93B49C" stroke="#3D2A3D" stroke-width="4"/>
+  </g>
+  <path d="M11 28.5 C18 25 25.5 25.5 32 31 C38.5 25.5 46 25 53 28.5 L51.8 50 C45.5 48 38.8 48.5 32 54 C25.2 48.5 18.5 48 12.2 50 Z" fill="#FFF3DE" stroke="#3D2A3D" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M32 31.5 L32 53.5" fill="none" stroke="#3D2A3D" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M46 2.2 C48.3 11.1 51.7 14.5 60.6 16.8 C51.7 19.1 48.3 22.5 46 31.4 C43.7 22.5 40.3 19.1 31.4 16.8 C40.3 14.5 43.7 11.1 46 2.2 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="4.2" stroke-linejoin="round"/>
+</svg>

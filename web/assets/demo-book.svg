@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="book-title">
+  <title id="book-title">摊开的手账本、珊瑚色书签和一杯热茶</title>
+  <defs>
+    <filter id="gouache" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" seed="53" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.16  0 0 0 0 0.22  0 0 0 0.15 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clipped"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="clipped"/>
+      </feMerge>
+    </filter>
+    <clipPath id="mug-clip">
+      <path d="M174 131 C174 150 176 168 179 180 C182 193 190 200 200 200 C211 200 219 193 222 180 C224 167 226 149 226 131 Z"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#gouache)">
+    <!-- Pale blush gouache swatch -->
+    <path d="M128 24 C164 22 200 40 219 72 C238 106 239 146 222 178 C204 211 168 232 128 232 C89 232 54 212 35 180 C16 148 19 107 38 75 C57 42 91 26 128 24 Z" fill="#F8DDD3" transform="rotate(22 128 128)"/>
+    <ellipse cx="118" cy="226" rx="88" ry="9" fill="#3D2A3D" opacity=".09"/>
+
+    <!-- Outlined curls of steam behind the tea mug -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M189 127 C175 109 198 100 185 82 C178 72 188 64 196 69" stroke="#3D2A3D" stroke-width="13.5"/>
+      <path d="M189 127 C175 109 198 100 185 82 C178 72 188 64 196 69" stroke="#FFF9EE" stroke-width="7"/>
+      <path d="M213 125 C223 112 209 103 219 91 C226 82 220 73 213 76" stroke="#3D2A3D" stroke-width="12.5"/>
+      <path d="M213 125 C223 112 209 103 219 91 C226 82 220 73 213 76" stroke="#FFF9EE" stroke-width="6.5"/>
+    </g>
+
+    <!-- Coral hardback cover -->
+    <path d="M25 140 C50 133 86 138 107 153 C130 137 162 131 191 136 L197 203 C164 200 137 205 109 223 C85 214 58 211 29 215 Z" fill="#EE7863" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Sage ribbon bookmark peeking out from under the page -->
+    <path d="M137 198 L154 198 L158 232 L147 225 L136 234 Z" fill="#93B49C" stroke="#3D2A3D" stroke-width="5.5" stroke-linejoin="round"/>
+
+    <!-- Left and right pages -->
+    <path d="M107 156 C86 143 55 138 33 142 L37 204 C62 201 88 205 109 217 Z" fill="#FFF9EE" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M107 156 C130 142 160 136 186 139 L190 197 C163 197 135 202 109 217 Z" fill="#FFF5E3" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M108 157 L110 217" fill="none" stroke="#3D2A3D" stroke-width="6.5" stroke-linecap="round"/>
+    <g fill="none" stroke="#E4D2B8" stroke-width="3" stroke-linecap="round" opacity=".85">
+      <path d="M101 164 C102 180 103 195 104 209"/>
+      <path d="M115 163 C114 180 114 196 115 210"/>
+    </g>
+
+    <!-- Hand-doodled diary pages -->
+    <path d="M66 187 C60 182 48 176 50 168 C51 163 59 162 66 170 C73 162 81 163 82 168 C84 176 72 182 66 187 Z" fill="#EE7863" stroke="#3D2A3D" stroke-width="4.2" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 196 Q57 192 64 196 T79 196" stroke="#3D2A3D" stroke-width="4" opacity=".65"/>
+      <path d="M56 204 Q64 201 72 204" stroke="#6F9B87" stroke-width="4" opacity=".85"/>
+      <path d="M148 151 C150.2 159 153.2 162 161 164 C153.2 166 150.2 169 148 177 C145.8 169 142.8 166 135 164 C142.8 162 145.8 159 148 151 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="4.2"/>
+      <path d="M127 185 Q137 181 147 185 T160 184" stroke="#3D2A3D" stroke-width="4" opacity=".65"/>
+      <path d="M136 194 Q145 191 154 194" stroke="#6F9B87" stroke-width="4" opacity=".85"/>
+    </g>
+
+    <!-- Honey-coloured tea mug resting on the page -->
+    <g>
+      <!-- handle -->
+      <path d="M220 142 C245 134 247 171 221 177" fill="none" stroke="#3D2A3D" stroke-width="27" stroke-linecap="round"/>
+      <path d="M220 142 C245 134 247 171 221 177" fill="none" stroke="#F6BD60" stroke-width="16" stroke-linecap="round"/>
+      <!-- body -->
+      <path d="M174 131 C174 150 176 168 179 180 C182 193 190 200 200 200 C211 200 219 193 222 180 C224 167 226 149 226 131 Z" fill="#F6BD60"/>
+      <g clip-path="url(#mug-clip)">
+        <path d="M221 136 C218 160 214 183 202 199 C220 191 228 171 230 136 Z" fill="#DE9940" opacity=".5"/>
+        <path d="M183 147 C184 162 185 175 189 186" fill="none" stroke="#FFE7B3" stroke-width="5.5" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <path d="M174 131 C174 150 176 168 179 180 C182 193 190 200 200 200 C211 200 219 193 222 180 C224 167 226 149 226 131 Z" fill="none" stroke="#3D2A3D" stroke-width="6" stroke-linejoin="round"/>
+      <!-- cream heart painted on the mug -->
+      <path d="M200 169 C194 165 186 161 186 155 C186 151 193 150 200 157 C207 150 214 151 214 155 C214 161 206 165 200 169 Z" fill="#FFF9EE"/>
+      <!-- rim and tea -->
+      <ellipse cx="200" cy="130" rx="26.5" ry="11" fill="#FFF9EE" stroke="#3D2A3D" stroke-width="6"/>
+      <ellipse cx="200" cy="131.5" rx="18.5" ry="6.3" fill="#B87358" stroke="#3D2A3D" stroke-width="4"/>
+      <path d="M190 131 Q193 128.5 197 128.5" fill="none" stroke="#F4D3B0" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- Honey sparkle and small colour notes -->
+    <path d="M55 49 C58 62 62.5 67 75 70 C62.5 73 58 78 55 91 C52 78 47.5 73 35 70 C47.5 67 52 62 55 49 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="5.2" stroke-linejoin="round" transform="rotate(-10 55 70)"/>
+    <circle cx="89" cy="54" r="4" fill="#EE7863"/>
+    <circle cx="39" cy="94" r="2.8" fill="#3D2A3D" opacity=".35"/>
+  </g>
+</svg>
