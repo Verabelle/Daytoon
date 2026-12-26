@@ -1,20 +1,17 @@
 // Daytoon's browser seam. Diary rules, state transitions and every piece of
 // markup live in MoonBit (app/*.mbt), compiled to ./vendor/daytoon.js.
 import * as daytoon from './vendor/daytoon.js';
+import {
+  loadSnapshot,
+  saveSnapshot,
+  systemToast,
+  todayLocal,
+  nowIso,
+} from './platform.js';
 
 const root = document.getElementById('app');
-
-function localDate(date = new Date()) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-');
-}
-
-function nowIso() {
-  return new Date().toISOString();
-}
+let saveChain = Promise.resolve();
+let started = false;
 
 function byFocusKey(key) {
   if (!key) return null;
@@ -98,12 +95,49 @@ function dispatch(action, payload = '') {
     return;
   }
   show(html, previous);
+  queuePersist();
 }
 
-function boot() {
-  const html = daytoon.daytoon_boot('', localDate());
-  show(html, null);
+function queuePersist() {
+  if (!started) return;
+  const snapshot = daytoon.daytoon_snapshot();
+  saveChain = saveChain
+    .then(() => saveSnapshot(snapshot))
+    .then(() => {
+      document.documentElement.dataset.saved = String(Date.now());
+    })
+    .catch((error) => {
+      console.error('Daytoon could not save locally', error);
+      systemToast('没能保存到这台设备，请检查浏览器的存储空间后重试。');
+    });
+}
+
+function showStorageError() {
+  root.innerHTML = [
+    '<main class="storage-error-screen"><section class="storage-error-card">',
+    '<img src="assets/logo-mark.svg" alt="" width="66" height="66">',
+    '<p class="modal-kicker">YOUR LITTLE HANDBOOK</p>',
+    '<h1>手帐本暂时打不开。</h1>',
+    '<p>浏览器没能打开本地存储。请关闭无痕模式，或换用最新版浏览器后再试。</p>',
+    '<button type="button" class="btn btn-primary" id="storage-retry">重新尝试</button>',
+    '</section></main>',
+  ].join('');
   document.documentElement.dataset.ready = 'true';
+  document.getElementById('storage-retry')?.addEventListener('click', boot);
+}
+
+async function boot() {
+  started = false;
+  try {
+    const saved = await loadSnapshot();
+    const html = daytoon.daytoon_boot(saved, todayLocal());
+    show(html, null);
+    started = true;
+    document.documentElement.dataset.ready = 'true';
+  } catch (error) {
+    console.error('Daytoon could not open local storage', error);
+    showStorageError();
+  }
 }
 
 root.addEventListener('click', (event) => {
@@ -137,6 +171,10 @@ document.addEventListener('keydown', (event) => {
       dispatch('close-editor', '');
     }
   }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') queuePersist();
 });
 
 boot();

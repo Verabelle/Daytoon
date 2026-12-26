@@ -1649,6 +1649,46 @@ noscript {
   }
 }
 
+/* --------------------------------------------------------------------------
+   A closed hand-book · storage unavailable
+   -------------------------------------------------------------------------- */
+
+.storage-error-screen {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+
+.storage-error-card {
+  width: min(480px, 100%);
+  padding: 40px 36px 36px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  text-align: center;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.storage-error-card > img {
+  margin: 0 auto 18px;
+  filter: drop-shadow(0 4px 0 rgba(61, 42, 61, 0.12));
+}
+
+.storage-error-card h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.35;
+}
+
+.storage-error-card p:not(.modal-kicker) {
+  margin: 0 0 24px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
