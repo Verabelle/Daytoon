@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="daytoon-logo-title">
+  <title id="daytoon-logo-title">Daytoon 标志：珊瑚色纸片上摊开的日记本与一颗蜂蜜色星芒</title>
+
+  <!-- Coral paper tile -->
+  <rect x="4" y="4" width="56" height="56" rx="17" fill="#EE7863"/>
+
+  <!-- Sage snapshot tucked behind the scrapbook page -->
+  <g transform="rotate(-12 24 26)">
+    <rect x="14.5" y="14.5" width="19" height="21" rx="4" fill="#93B49C" stroke="#3D2A3D" stroke-width="3.3"/>
+    <path d="M21.6 25.4 C 19.2 23.7 16.7 22.2 18 20.5 C 18.9 19.5 20.3 19.8 21.6 21.1 C 22.9 19.8 24.3 19.5 25.2 20.5 C 26.5 22.2 24 23.7 21.6 25.4 Z" fill="#FFF3DE"/>
+  </g>
+
+  <!-- Open scrapbook / diary page -->
+  <path d="M12.5 28.5 C18.5 25.3 25.4 25.6 32 30.6 C38.6 25.6 45.5 25.3 51.5 28.5 L50.2 48.6 C44.8 46.8 38.2 47.2 32 51.7 C25.8 47.2 19.2 46.8 13.8 48.6 Z" fill="#FFF3DE" stroke="#3D2A3D" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 30.9 L32 51.2" fill="none" stroke="#3D2A3D" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Little coral heart doodled on the left page -->
+  <path d="M21.4 39.5 C 19.5 38.1 17.2 36.8 18.3 35.2 C 19 34.3 20.4 34.5 21.4 35.7 C 22.4 34.5 23.8 34.3 24.5 35.2 C 25.6 36.8 23.3 38.1 21.4 39.5 Z" fill="#EE7863"/>
+
+  <!-- Honey sparkle: the memory comes to life -->
+  <g transform="rotate(-4 45.5 18)">
+    <path d="M45.5 4 C47.5 12.8 50.7 16 59.5 18 C50.7 20 47.5 23.2 45.5 32 C43.5 23.2 40.3 20 31.5 18 C40.3 16 43.5 12.8 45.5 4 Z" fill="#F6BD60" stroke="#3D2A3D" stroke-width="3.4" stroke-linejoin="round"/>
+  </g>
+</svg>

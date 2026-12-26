@@ -1,0 +1,16 @@
+# MoonBit build output
+/_build/
+/target/
+/.mooncakes/
+/.moonagent/
+
+# Node tooling
+/node_modules/
+/web/vendor/
+
+# Local QA artefacts
+/test-results/
+/playwright-report/
+*.log
+.DS_Store
+

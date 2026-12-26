@@ -1,0 +1,15 @@
+{
+  "name": "daytoon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first illustrated diary, built in MoonBit.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check": "moon check --target js --deny-warn",
+    "test": "moon test --target js"
+  }
+}
+
