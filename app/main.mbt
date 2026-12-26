@@ -3,8 +3,7 @@
 /// calendar workspace while JavaScript only handles the browser boundary.
 #export_name("daytoon_boot")
 pub fn daytoon_boot(_saved_json : String, _today : String) -> String {
-  let page =
-    "<main class=\"launch-shell\"><section class=\"launch-card\">" +
+  let page = "<main class=\"launch-shell\"><section class=\"launch-card\">" +
     "<div class=\"launch-art\" aria-hidden=\"true\">" +
     "<img class=\"launch-mark\" src=\"assets/logo-mark.svg\" alt=\"\">" +
     "<span class=\"launch-spark spark-a\">✦</span>" +

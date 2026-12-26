@@ -13,4 +13,3 @@ keywords = [ "diary", "calendar", "moonbit", "illustration" ]
 preferred_target = "js"
 
 description = "A local-first photo diary that draws every day into a little calendar of cartoons."
-

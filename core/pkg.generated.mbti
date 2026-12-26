@@ -1,0 +1,140 @@
+// Generated file, DON'T EDIT IT
+package "verabelle/daytoon/core"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub const SNAPSHOT_VERSION : Int32 = 1
+
+pub fn add_days(String, Int32) -> String
+
+pub fn civil_from_days(Int32) -> DateParts
+
+pub fn cn_date(String) -> String
+
+pub fn count_entries(Array[Entry]) -> Int32
+
+pub fn days_from_civil(Int32, Int32, Int32) -> Int32
+
+pub fn days_in_month(Int32, Int32) -> Int32
+
+pub fn decode_snapshot(String) -> Array[Entry]?
+
+pub fn delete_entry(Array[Entry], String) -> Array[Entry]
+
+pub fn display_title(Entry) -> String
+
+pub fn encode_snapshot(Array[Entry]) -> String
+
+pub fn entries_for_date(Array[Entry], String) -> Array[Entry]
+
+pub fn entries_for_month(Array[Entry], Int32, Int32) -> Array[Entry]
+
+pub fn entry_has_text(Entry) -> Bool
+
+pub fn entry_id(String, String) -> String
+
+pub fn find_entry(Array[Entry], String, String) -> Entry?
+
+pub fn find_entry_by_id(Array[Entry], String) -> Entry?
+
+pub fn format_ymd(DateParts) -> String
+
+pub fn guess_motif(String) -> String
+
+pub fn is_leap_year(Int32) -> Bool
+
+pub fn is_valid_ymd(String) -> Bool
+
+pub fn is_weekly(Entry) -> Bool
+
+pub fn month_grid(Int32, Int32) -> Array[String]
+
+pub fn month_stats(Array[Entry], Int32, Int32) -> MonthStats
+
+pub fn month_title(Int32, Int32) -> String
+
+pub fn mood_emoji(String) -> String
+
+pub fn mood_keys() -> Array[String]
+
+pub fn mood_label(String) -> String
+
+pub fn parse_ymd(String) -> DateParts?
+
+pub fn range_label(String, String) -> String
+
+pub fn search_entries(Array[Entry], String) -> Array[Entry]
+
+pub fn shift_month(Int32, Int32, Int32) -> (Int32, Int32)
+
+pub fn short_cn_date(String) -> String
+
+pub fn sorted_desc(Array[Entry]) -> Array[Entry]
+
+pub fn upsert_entry(Array[Entry], Entry) -> Array[Entry]
+
+pub fn validate_entry(Entry) -> String
+
+pub fn week_end(String) -> String
+
+pub fn week_start(String) -> String
+
+pub fn weekday_index(String) -> Int32
+
+pub fn weekday_label(String) -> String
+
+pub fn weekday_label_index(Int32) -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct DateParts {
+  year : Int32
+  month : Int32
+  day : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Entry {
+  id : String
+  date : String
+  kind : String
+  title : String
+  body : String
+  mood : String
+  motif : String
+  photos : Array[Photo]
+  cover : String
+  cover_source : String
+  created_at : String
+  updated_at : String
+  is_demo : Bool
+}
+
+#derive(Eq)
+pub(all) struct MonthStats {
+  daily_count : Int32
+  weekly_count : Int32
+  top_mood : String
+  top_mood_count : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Photo {
+  url : String
+  palette : Array[String]
+  name : String
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Snapshot {
+  version : Int32
+  entries : Array[Entry]
+}
+
+// Type aliases
+
+// Traits
