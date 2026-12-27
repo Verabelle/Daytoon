@@ -1,0 +1,43 @@
+name: check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: MoonBit + browser checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MoonBit
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript tools
+        run: npm ci
+
+      - name: Check MoonBit
+        run: npm run check
+
+      - name: Unit tests (MoonBit)
+        run: npm test
+
+      - name: Build the static site
+        run: npm run build
+
+      - name: Browser regression suite
+        run: npm run test:e2e
+

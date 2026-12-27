@@ -9,7 +9,10 @@
     "start": "node scripts/build.mjs && node scripts/serve.mjs",
     "serve": "node scripts/serve.mjs",
     "check": "moon check --target js --deny-warn",
-    "test": "moon test --target js"
+    "test": "moon test --target js",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }
-

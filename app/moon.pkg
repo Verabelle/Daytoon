@@ -5,3 +5,5 @@ import {
 }
 
 pkgtype(kind: "foreign_library")
+
+max_concurrent_tests = 1

@@ -16,6 +16,7 @@ import {
 
 const root = document.getElementById('app');
 let saveChain = Promise.resolve();
+let savedRevision = 0;
 let started = false;
 let aiJob = null;
 let aiJobSeq = 0;
@@ -256,7 +257,8 @@ function queuePersist() {
   saveChain = saveChain
     .then(() => saveSnapshot(snapshot))
     .then(() => {
-      document.documentElement.dataset.saved = String(Date.now());
+      savedRevision += 1;
+      document.documentElement.dataset.saved = String(savedRevision);
     })
     .catch((error) => {
       console.error('Daytoon could not save locally', error);
