@@ -18,10 +18,16 @@ let saveChain = Promise.resolve();
 let started = false;
 let aiJob = null;
 let aiJobSeq = 0;
+let returnFocusKey = null;
 
-function byFocusKey(key) {
+function topModal() {
+  const layers = root.querySelectorAll('.modal-layer');
+  return layers.length ? layers[layers.length - 1] : null;
+}
+
+function byFocusKey(key, scope = root) {
   if (!key) return null;
-  return [...root.querySelectorAll('[data-focus]')].find((node) => node.dataset.focus === key) || null;
+  return [...scope.querySelectorAll('[data-focus]')].find((node) => node.dataset.focus === key) || null;
 }
 
 function captureFocus() {
@@ -36,9 +42,16 @@ function captureFocus() {
 }
 
 function restoreFocus(record) {
-  let target = record ? byFocusKey(record.key) : null;
-  if (!target) target = root.querySelector('[data-autofocus="true"]');
-  if (!target && record?.key === 'brand') target = byFocusKey('brand');
+  const modal = topModal();
+  let target = null;
+  if (modal) {
+    if (record?.key) target = byFocusKey(record.key, modal);
+    if (!target) target = modal.querySelector('[data-autofocus="true"]');
+    if (!target) target = modal;
+  } else {
+    if (record?.key) target = byFocusKey(record.key);
+    if (!target && returnFocusKey) target = byFocusKey(returnFocusKey);
+  }
   if (!target) return;
   target.focus({ preventScroll: true });
   if (
@@ -159,8 +172,11 @@ async function startAi(requestJson) {
   }
 }
 
-function dispatch(action, payload = '') {
+function dispatch(action, payload = '', options = {}) {
   const previous = captureFocus();
+  const openedFromMain = !topModal() &&
+    ['new-daily', 'new-weekly', 'edit-entry', 'open-settings', 'open-search', 'delete-entry', 'clear-demo', 'clear-all'].includes(action);
+  if (openedFromMain && previous?.key) returnFocusKey = previous.key;
   let html;
   try {
     html = daytoon.daytoon_dispatch(action, payload, nowIso());
@@ -169,7 +185,7 @@ function dispatch(action, payload = '') {
     return;
   }
   show(html, previous);
-  queuePersist();
+  if (options.persist !== false && !action.startsWith('search-')) queuePersist();
   if (!root.querySelector('.editor-layer') && aiJob) cancelAi();
   const aiRequest = daytoon.daytoon_ai_request();
   if (aiRequest) void startAi(aiRequest);
@@ -270,7 +286,26 @@ root.addEventListener('submit', (event) => {
   }
 });
 
-root.addEventListener('input', () => updateDynamicUi());
+let searchComposing = false;
+
+root.addEventListener('compositionstart', (event) => {
+  if (event.target.id === 'search-input') searchComposing = true;
+});
+
+root.addEventListener('compositionend', (event) => {
+  if (event.target.id !== 'search-input') return;
+  searchComposing = false;
+  dispatch('search-set', event.target.value, { persist: false });
+});
+
+root.addEventListener('input', (event) => {
+  if (event.target.id === 'search-input') {
+    if (event.isComposing || searchComposing) return;
+    dispatch('search-set', event.target.value, { persist: false });
+  } else {
+    updateDynamicUi();
+  }
+});
 
 root.addEventListener('change', (event) => {
   const input = event.target.closest?.('input[data-photo-input]');
@@ -301,6 +336,11 @@ root.addEventListener('drop', (event) => {
   void ingestPhotos(event.dataTransfer?.files);
 });
 
+function isTypingTarget(target) {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+}
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (root.querySelector('.confirm-layer')) {
@@ -311,10 +351,39 @@ document.addEventListener('keydown', (event) => {
       event.preventDefault();
       syncForms();
       dispatch('close-settings', '');
+    } else if (root.querySelector('.search-layer')) {
+      event.preventDefault();
+      dispatch('close-search', '', { persist: false });
     } else if (root.querySelector('.editor-layer')) {
       event.preventDefault();
       syncForms();
       dispatch('close-editor', '');
+    }
+    return;
+  }
+  const searchOpen = Boolean(root.querySelector('.search-layer'));
+  if (searchOpen && document.activeElement?.id === 'search-input') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      dispatch('search-move', event.key === 'ArrowDown' ? 'down' : 'up', { persist: false });
+      return;
+    }
+    if (event.key === 'Enter') {
+      const active = root.querySelector('.search-result.is-active') || root.querySelector('.search-result');
+      if (active) {
+        event.preventDefault();
+        dispatch('search-select', active.dataset.value || '', { persist: false });
+      }
+      return;
+    }
+  }
+  if (!root.querySelector('.modal-layer')) {
+    if (event.key === '/' && !isTypingTarget(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      dispatch('open-search', '', { persist: false });
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      dispatch('open-search', '', { persist: false });
     }
   }
 });

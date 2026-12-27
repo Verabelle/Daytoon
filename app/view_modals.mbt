@@ -399,8 +399,123 @@ fn render_settings() -> String {
 }
 
 ///|
+fn search_excerpt(entry : @core.Entry) -> String {
+  let body = entry.body.trim().to_owned()
+  if body != "" {
+    body.replace_all(old="\n", new=" ")
+  } else if entry.title.trim() != "" {
+    "这一页只留下了一个标题。"
+  } else {
+    "只有一张封面，也很可爱。"
+  }
+}
+
+///|
 fn render_search() -> String {
-  ""
+  let query = app_state.search_query
+  let trimmed = query.trim().to_owned()
+  let results : Array[@core.Entry] = if trimmed == "" {
+    []
+  } else {
+    @core.search_entries(app_state.entries, query)
+  }
+  let b = StringBuilder(capacity=20_000)
+  b.write_string("<div class='modal-layer search-layer' data-overlay='search'>")
+  b.write_string(
+    "<div class='modal-backdrop' data-action='close-search' aria-hidden='true'></div>",
+  )
+  b.write_string(
+    "<section class='modal-card search-modal' role='dialog' aria-modal='true' aria-labelledby='search-heading' tabindex='-1'>",
+  )
+  b.write_string("<h2 id='search-heading' class='sr-only'>搜索手帐</h2>")
+  b.write_string("<div class='search-head'><span class='search-leading'>")
+  b.write_string(icon_search())
+  b.write_string(
+    "</span><label class='sr-only' for='search-input'>搜索标题、正文或日期</label>",
+  )
+  let active_desc = if results.length() > 0 &&
+    app_state.search_active >= 0 &&
+    app_state.search_active < results.length() {
+    " aria-activedescendant='search-option-\{app_state.search_active}'"
+  } else {
+    ""
+  }
+  b.write_string(
+    "<input class='search-input' id='search-input' name='q' type='search' placeholder='搜索标题、正文或日期…' value='\{escape_html(query)}' maxlength='80' autocomplete='off' spellcheck='false' enterkeyhint='search' aria-controls='search-results' data-focus='search-input' data-autofocus='true'\{active_desc}>",
+  )
+  if query != "" {
+    b.write_string(
+      "<button type='button' class='search-clear' data-action='search-clear' data-focus='search-clear' aria-label='清空搜索'>×</button>",
+    )
+  }
+  b.write_string(
+    "<button type='button' class='search-close' data-action='close-search' data-focus='search-close' aria-label='关闭搜索'>Esc</button></div>",
+  )
+  b.write_string("<div class='search-scroll'>")
+  if trimmed == "" {
+    b.write_string(
+      "<div class='search-empty'><span class='search-doodle' aria-hidden='true'>⌕</span><p>输入关键词，翻一翻过去的日子。</p><span>可以搜标题、正文或日期。</span></div>",
+    )
+  } else if results.length() == 0 {
+    b.write_string(
+      "<div class='search-empty' role='status'><span class='search-doodle' aria-hidden='true'>✦</span><p class='search-no-result'>没有找到相关手帐。</p><span>换个关键词试试。</span></div>",
+    )
+  } else {
+    b.write_string(
+      "<div class='search-results' id='search-results' role='listbox' aria-label='搜索结果'>",
+    )
+    for i in 0..<results.length() {
+      let entry = results[i]
+      let selected = i == app_state.search_active
+      let weekly = entry.kind == "weekly"
+      b.write_string("<button type='button' class='search-result")
+      if selected {
+        b.write_string(" is-active")
+      }
+      b.write_string(
+        "' id='search-option-\{i}' role='option' aria-selected='\{if selected { "true" } else { "false" }}' data-action='search-select' data-value='\{escape_html(entry.id)}' data-focus='search-result-\{i}'>",
+      )
+      if entry.cover != "" {
+        b.write_string(
+          "<img class='search-thumb' src='\{escape_html(entry.cover)}' alt='' width='62' height='62'>",
+        )
+      } else {
+        b.write_string(
+          "<span class='search-thumb search-thumb-empty' aria-hidden='true'>✎</span>",
+        )
+      }
+      b.write_string(
+        "<span class='search-result-copy'><span class='search-result-meta'><span class='search-kind'>",
+      )
+      b.write_string(if weekly { "周记" } else { "日手帐" })
+      b.write_string("</span><span>")
+      b.write_string(
+        if weekly {
+          @core.range_label(entry.date, @core.week_end(entry.date))
+        } else {
+          @core.cn_date(entry.date)
+        },
+      )
+      b.write_string(
+        "</span></span><span class='search-result-title'>\{escape_html(@core.display_title(entry))}</span>",
+      )
+      b.write_string(
+        "<span class='search-result-excerpt'>\{escape_html(search_excerpt(entry))}</span></span></button>",
+      )
+    }
+    b.write_string("</div>")
+  }
+  b.write_string(
+    "</div><footer class='search-foot'><span class='search-keys'>↑↓ 选择 · Enter 打开 · Esc 关闭</span>",
+  )
+  b.write_string("<span class='search-count'>")
+  if trimmed != "" {
+    b.write_string("找到 \{results.length()} 篇手帐")
+  } else {
+    b.write_string("所有内容只在本机搜索")
+  }
+  b.write_string("</span></footer></section></div>")
+  b.to_string()
 }
 
 ///|

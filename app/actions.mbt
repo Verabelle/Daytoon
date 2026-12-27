@@ -617,6 +617,60 @@ fn dispatch_action(action : String, payload : String, now : String) -> String {
         "示例手帐已经在这里了。"
       }
     }
+    "open-search" =>
+      if app_state.editor is None &&
+        !app_state.settings_open &&
+        app_state.confirm == "" {
+        app_state.search_open = true
+        app_state.search_query = ""
+        app_state.search_active = 0
+      }
+    "close-search" => {
+      app_state.search_open = false
+      app_state.search_query = ""
+      app_state.search_active = 0
+    }
+    "search-set" => {
+      app_state.search_query = payload
+      app_state.search_active = 0
+    }
+    "search-move" => {
+      let results = @core.search_entries(
+        app_state.entries,
+        app_state.search_query,
+      )
+      let count = results.length()
+      if count > 0 {
+        let next = if payload == "up" {
+          app_state.search_active - 1
+        } else {
+          app_state.search_active + 1
+        }
+        app_state.search_active = if next < 0 {
+          count - 1
+        } else if next >= count {
+          0
+        } else {
+          next
+        }
+      } else {
+        app_state.search_active = 0
+      }
+    }
+    "search-clear" => {
+      app_state.search_query = ""
+      app_state.search_active = 0
+    }
+    "search-select" =>
+      match @core.find_entry_by_id(app_state.entries, payload) {
+        Some(entry) => {
+          select_date(entry.date)
+          app_state.search_open = false
+          app_state.search_query = ""
+          app_state.search_active = 0
+        }
+        None => ()
+      }
     "save-editor" => save_editor(now)
     "open-settings" => {
       app_state.settings_draft = app_state.ai
