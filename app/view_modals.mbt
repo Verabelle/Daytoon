@@ -7,7 +7,8 @@ fn editor_has_content(editor : EditorState) -> Bool {
 
 ///|
 fn render_editor_media(editor : EditorState) -> String {
-  let b = StringBuilder(capacity=2500)
+  let b = StringBuilder(capacity=8000)
+  b.write_string("<div class='cover-studio'>")
   if editor.cover != "" {
     b.write_string("<div class='cover-preview-tape' aria-hidden='true'></div>")
     b.write_string("<div class='cover-preview-frame has-cover'>")
@@ -22,7 +23,9 @@ fn render_editor_media(editor : EditorState) -> String {
       if editor.cover_source == "ai" {
         "AI 漫画封面"
       } else if editor.cover_source == "local" {
-        "离线手绘贴纸"
+        "离线贴纸 · " + motif_label(editor.motif)
+      } else if editor.cover_source == "sample" {
+        "示例封面"
       } else {
         "当前封面"
       },
@@ -36,18 +39,85 @@ fn render_editor_media(editor : EditorState) -> String {
     b.write_string(
       "<span class='cover-empty-scribble' aria-hidden='true'>⌁</span>",
     )
-    b.write_string(
-      "<p class='cover-empty-title'>先写下来，<br>封面可以稍后再画。</p>",
-    )
+    if editor.photos.length() > 0 {
+      b.write_string(
+        "<p class='cover-empty-title'>还差一张封面。<br>点下面的主题，贴一张手绘贴纸。</p>",
+      )
+    } else {
+      b.write_string(
+        "<p class='cover-empty-title'>给这一天<br>配一张手绘贴纸吧。</p>",
+      )
+    }
     b.write_string(
       "<span class='cover-empty-doodle' aria-hidden='true'>✎</span>",
     )
     b.write_string("</div>")
     b.write_string(
-      "<p class='cover-preview-caption'>文字本身，也是一张很好的封面。</p>",
+      "<p class='cover-preview-caption'>挑一个主题，再给它添一张今天的照片。</p>",
     )
   }
+  b.write_string(
+    "<div class='motif-picker'><span class='motif-label'>贴纸主题</span><div class='motif-chips' role='group' aria-label='选择离线贴纸主题'>",
+  )
+  for option in motif_options() {
+    let (key, emoji, label) = option
+    let pressed = if editor.motif == key { "true" } else { "false" }
+    b.write_string(
+      "<button type='button' class='motif-chip' data-action='editor-motif' data-value='\{key}' data-focus='editor-motif-\{key}' aria-pressed='\{pressed}' title='离线贴纸：\{label}'><span aria-hidden='true'>\{emoji}</span> \{label}</button>",
+    )
+  }
+  b.write_string("</div></div>")
+  b.write_string(render_editor_ai_controls(editor))
+  b.write_string("</div>")
+  b.write_string(
+    "<div class='photo-tray'><div class='photo-tray-head'><span class='field-label'>照片 <span class='photo-count'>\{editor.photos.length()}/6</span></span>",
+  )
+  if editor.photos.length() > 0 {
+    b.write_string(
+      "<span class='photo-tip'>第一张是主图，用来配封面</span>",
+    )
+  }
+  b.write_string("</div>")
+  if editor.photos.length() > 0 {
+    b.write_string("<div class='photo-grid'>")
+    for i in 0..<editor.photos.length() {
+      let photo = editor.photos[i]
+      b.write_string(
+        "<figure class='photo-tile' data-photo-tile='true' data-photo-index='\{i}'>",
+      )
+      b.write_string(
+        "<img src='\{escape_html(photo.url)}' alt='\{escape_html(photo.name)}'>",
+      )
+      if i == 0 {
+        b.write_string("<figcaption class='main-badge'>主图</figcaption>")
+      } else {
+        b.write_string(
+          "<button type='button' class='photo-promote' data-action='make-main' data-value='\{i}' aria-label='把\{escape_html(photo.name)}设为主图'>设为主图</button>",
+        )
+      }
+      b.write_string(
+        "<button type='button' class='photo-remove' data-action='remove-photo' data-value='\{i}' aria-label='移除照片：\{escape_html(photo.name)}'><span aria-hidden='true'>×</span></button></figure>",
+      )
+    }
+    b.write_string("</div>")
+  }
+  b.write_string(
+    "<label class='dropzone' for='photo-files' data-dropzone='true'>",
+  )
+  b.write_string(
+    "<input id='photo-files' class='sr-only' type='file' accept='image/jpeg,image/png,image/webp' multiple data-photo-input='true'>",
+  )
+  b.write_string(
+    "<span class='dropzone-icon' aria-hidden='true'>＋</span><span class='dropzone-copy'><strong>拖入照片，或点击选择</strong><small>支持 JPG、PNG、WebP，单张不超过 10 MB。</small></span></label>",
+  )
+  b.write_string("</div>")
   b.to_string()
+}
+
+///|
+/// Filled in by the AI cover commit; the offline wardrobe stands on its own.
+fn render_editor_ai_controls(_editor : EditorState) -> String {
+  ""
 }
 
 ///|

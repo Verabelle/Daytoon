@@ -5,7 +5,7 @@ fn motif_cover_path(motif : String) -> String {
   match motif {
     "milktea" => "assets/demo-milk-tea.svg"
     "coffee" => "assets/demo-coffee.svg"
-    "treat" => "assets/demo-book.svg"
+    "treat" => "assets/demo-treat.svg"
     "flowers" => "assets/demo-flowers.svg"
     "cat" => "assets/demo-cat.svg"
     "book" => "assets/demo-book.svg"
@@ -13,6 +13,31 @@ fn motif_cover_path(motif : String) -> String {
     "rain" => "assets/demo-rain.svg"
     _ => "assets/demo-milk-tea.svg"
   }
+}
+
+///|
+fn motif_options() -> Array[(String, String, String)] {
+  [
+    ("milktea", "🧋", "奶茶"),
+    ("coffee", "☕", "咖啡"),
+    ("treat", "🍰", "甜点"),
+    ("flowers", "💐", "小花"),
+    ("cat", "🐈", "猫猫"),
+    ("book", "📖", "书"),
+    ("sunset", "🌅", "日落"),
+    ("rain", "☔", "下雨"),
+  ]
+}
+
+///|
+fn motif_label(motif : String) -> String {
+  for option in motif_options() {
+    let (key, _, label) = option
+    if key == motif {
+      return label
+    }
+  }
+  "奶茶"
 }
 
 ///|

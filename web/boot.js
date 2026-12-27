@@ -3,6 +3,8 @@
 import * as daytoon from './vendor/daytoon.js';
 import {
   loadSnapshot,
+  normalizePhoto,
+  PhotoError,
   saveSnapshot,
   systemToast,
   todayLocal,
@@ -98,6 +100,28 @@ function dispatch(action, payload = '') {
   queuePersist();
 }
 
+async function ingestPhotos(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  syncEditor();
+  for (const file of files) {
+    try {
+      const photo = await normalizePhoto(file);
+      syncEditor();
+      const html = daytoon.daytoon_add_photo(JSON.stringify(photo));
+      show(html, null);
+      queuePersist();
+    } catch (error) {
+      const message = error instanceof PhotoError
+        ? error.message
+        : '这张照片打不开，请换一张试试。';
+      if (!(error instanceof PhotoError)) console.error('Daytoon could not read a photo', error);
+      syncEditor();
+      dispatch('photo-error', message);
+    }
+  }
+}
+
 function queuePersist() {
   if (!started) return;
   const snapshot = daytoon.daytoon_snapshot();
@@ -158,6 +182,35 @@ root.addEventListener('submit', (event) => {
 });
 
 root.addEventListener('input', () => updateDynamicUi());
+
+root.addEventListener('change', (event) => {
+  const input = event.target.closest?.('input[data-photo-input]');
+  if (!input) return;
+  const files = Array.from(input.files || []);
+  input.value = '';
+  void ingestPhotos(files);
+});
+
+root.addEventListener('dragover', (event) => {
+  const zone = event.target.closest?.('[data-dropzone]');
+  if (!zone) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+  zone.classList.add('is-dragging');
+});
+
+root.addEventListener('dragleave', (event) => {
+  const zone = event.target.closest?.('[data-dropzone]');
+  if (zone && !zone.contains(event.relatedTarget)) zone.classList.remove('is-dragging');
+});
+
+root.addEventListener('drop', (event) => {
+  const zone = event.target.closest?.('[data-dropzone]');
+  if (!zone) return;
+  event.preventDefault();
+  zone.classList.remove('is-dragging');
+  void ingestPhotos(event.dataTransfer?.files);
+});
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
