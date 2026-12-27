@@ -695,7 +695,7 @@ fn dispatch_action(action : String, payload : String, now : String) -> String {
     "import-backup" => {
       let error = merge_import(payload)
       if error != "" {
-        app_state.flash = error
+        app_state.settings_error = error
       }
     }
     "storage-error" =>

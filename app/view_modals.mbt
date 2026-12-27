@@ -378,6 +378,44 @@ fn render_settings() -> String {
   b.write_string(
     "<div class='privacy-note'><span aria-hidden='true'>✦</span><p>使用 AI 时，主图会发送到你填写的 API 地址，不会发送正文、标题、心情或其他照片。</p></div>",
   )
+  b.write_string("</section>")
+  let own_entries = real_entries().length()
+  b.write_string("<section class='settings-section settings-data'>")
+  b.write_string(
+    "<div class='settings-section-head'><div><p class='section-kicker'>YOUR PAPER TRAIL</p><h3>手帐备份</h3></div>",
+  )
+  b.write_string(
+    "<span class='settings-state'>\{own_entries} 篇自己的手帐</span></div>",
+  )
+  b.write_string(
+    "<p class='settings-intro'>这本手帐只住在这台设备里。偶尔给它做一份备份，换浏览器或换电脑时也能带上。</p>",
+  )
+  b.write_string("<div class='data-actions'>")
+  let export_disabled = if own_entries == 0 { " disabled" } else { "" }
+  b.write_string(
+    "<button type='button' class='btn btn-ghost data-button' data-action='export-backup' data-focus='export-backup'\{export_disabled}>导出全部备份</button>",
+  )
+  b.write_string(
+    "<button type='button' class='btn btn-ghost data-button' id='import-backup-button' data-focus='import-backup'>导入备份文件</button>",
+  )
+  b.write_string(
+    "<input id='backup-file' class='sr-only' type='file' accept='application/json,.json' data-backup-input='true'>",
+  )
+  b.write_string("</div>")
+  b.write_string(
+    "<p class='field-helper'>备份里只有你的手帐、照片和封面，不包含示例手帐、AI 设置或 API 密钥。导入时按日期合并，较新的版本会被保留。</p>",
+  )
+  if own_entries == 0 {
+    b.write_string(
+      "<p class='field-helper data-empty'>还没有可以备份的手帐。示例手帐不会进入备份。</p>",
+    )
+  }
+  if app_state.entries.length() > 0 {
+    b.write_string(
+      "<div class='data-danger'><button type='button' class='text-action' data-action='clear-all' data-focus='clear-all'>清空全部手帐</button><span>会删掉这台设备上的所有日记与照片，无法找回。</span></div>",
+    )
+  }
+  b.write_string("</section>")
   if app_state.settings_error != "" {
     b.write_string(
       "<p class='form-error' role='alert'>\{escape_html(app_state.settings_error)}</p>",
@@ -394,7 +432,7 @@ fn render_settings() -> String {
   b.write_string(
     "<div class='settings-actions'><button type='button' class='btn btn-ghost' data-action='close-settings' data-focus='settings-cancel'>取消</button><button type='submit' class='btn btn-primary' data-focus='settings-save'>保存设置</button></div></footer>",
   )
-  b.write_string("</section></form></section></div>")
+  b.write_string("</form></section></div>")
   b.to_string()
 }
 

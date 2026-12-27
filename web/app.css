@@ -3251,3 +3251,47 @@ noscript {
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Backups, imports and the rest of the desk drawer
+   -------------------------------------------------------------------------- */
+
+.settings-data {
+  margin-top: 16px;
+  padding-top: 17px;
+  border-top: 1px dashed var(--line);
+}
+
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.data-button {
+  flex: 1 1 180px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.data-empty {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.data-danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.data-danger .text-action {
+  color: var(--terracotta);
+}

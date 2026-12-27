@@ -3,6 +3,7 @@
 import * as daytoon from './vendor/daytoon.js';
 import {
   AiError,
+  downloadText,
   generateAiImage,
   loadSnapshot,
   normalizePhoto,
@@ -213,6 +214,42 @@ async function ingestPhotos(fileList) {
   }
 }
 
+function exportBackup() {
+  syncForms();
+  let text;
+  try {
+    text = daytoon.daytoon_export_json();
+  } catch (error) {
+    console.error('Daytoon could not prepare the export', error);
+    dispatch('storage-error', '');
+    return;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    dispatch('storage-error', '');
+    return;
+  }
+  if (!Array.isArray(parsed.entries) || parsed.entries.length === 0) {
+    dispatch('export-empty', '');
+    return;
+  }
+  downloadText(`daytoon-backup-${todayLocal()}.json`, text, 'application/json');
+  dispatch('export-ok', '', { persist: false });
+}
+
+async function importBackup(file) {
+  let text = '';
+  try {
+    text = await file.text();
+  } catch (error) {
+    console.error('Daytoon could not read the backup file', error);
+  }
+  syncForms();
+  dispatch('import-backup', text);
+}
+
 function queuePersist() {
   if (!started) return;
   const snapshot = daytoon.daytoon_snapshot();
@@ -266,8 +303,17 @@ root.addEventListener('click', (event) => {
     reveal.setAttribute('aria-pressed', show ? 'true' : 'false');
     return;
   }
+  const importButton = event.target.closest('#import-backup-button');
+  if (importButton) {
+    root.querySelector('#backup-file')?.click();
+    return;
+  }
   const trigger = event.target.closest('[data-action]');
   if (!trigger || !root.contains(trigger) || trigger.disabled) return;
+  if (trigger.dataset.action === 'export-backup') {
+    exportBackup();
+    return;
+  }
   if (trigger.dataset.action === 'cancel-ai') cancelAi();
   syncForms();
   dispatch(trigger.dataset.action, trigger.dataset.value || '');
@@ -308,6 +354,13 @@ root.addEventListener('input', (event) => {
 });
 
 root.addEventListener('change', (event) => {
+  const backupInput = event.target.closest?.('input[data-backup-input]');
+  if (backupInput) {
+    const file = backupInput.files?.[0];
+    backupInput.value = '';
+    if (file) void importBackup(file);
+    return;
+  }
   const input = event.target.closest?.('input[data-photo-input]');
   if (!input) return;
   const files = Array.from(input.files || []);
