@@ -12,7 +12,7 @@ Daytoon 是一本会画画的小日记：收下一张今天或这一周拍的照
 
 - **一本手绘月历**：周一开头的月历、上/下月与回到今天、每日封面贴纸、每周小结丝带、月度日记数与最常出现的心情。
 - **每日日记与每周小结**：写标题、正文、选心情；空白日期可以直接开写，同一周可以另留一页周记；支持修改与二次确认删除。
-- **照片**：点击或拖入 JPG / PNG / WebP，单张不超过 10 MB、每篇最多 6 张；上传时会在本机缩到 960 px 内，不保留 EXIF；第一张是主图，可换主图或移除。
+- **照片**：点击或拖入 JPG / PNG / WebP，单张不超过 **200 MB**、每篇最多 6 张；上传时会在本机缩到 960 px 内并重新编码（通常只有几十到几百 KB），不保留 EXIF；第一张是主图，可换主图或移除。
 - **离线贴纸衣柜**：8 枚原创手绘贴纸（奶茶、咖啡、甜点、小花、猫猫、书、日落、下雨）。按标题/正文猜一个主题，也可以手动切换；不需要任何 API Key。
 - **可选的 AI 漫画**：在设置里启用并填入自己的 OpenAI Images Edits 兼容接口后，点「用 AI 再画一张」会把主图变成新的手绘封面。默认关闭，关闭时不会发出任何 AI 请求。
 - **本地优先**：日记、照片与设置存在浏览器 IndexedDB（`daytoon-db`）里，刷新后还在；没有账号、没有后端、没有分析脚本，也不加载任何外部字体或图片。
@@ -107,9 +107,9 @@ docs/screenshots/         README 截图
 
 更细的边界、状态机、存储和 AI 契约在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)；配色和插画规范在 [docs/BRAND.md](docs/BRAND.md)。
 
-## 十个提交
+## 提交记录
 
-这个仓库从空仓库开始，提交按依赖顺序叠加，每个提交都有 header、正文与 `Refs` / `Verified` 页脚：
+这个仓库从空仓库开始。最初的十个功能与发布提交按依赖顺序叠加，之后的改动继续沿用同样的格式；每个提交都有 header、正文与 `Refs` / `Verified` 页脚：
 
 | # | Commit |
 | --- | --- |
@@ -123,6 +123,7 @@ docs/screenshots/         README 截图
 | 8 | `feat(search): add local full-text search with keyboard navigation` |
 | 9 | `feat(backup): add portable JSON export and privacy-safe merge import` |
 | 10 | `test(release): add browser regression suite and launch documentation` |
+| 11 | `feat(photos): raise the per-photo upload limit to 200 MB` |
 
 功能范围取舍：不做账号、云同步、社交或提醒；只保存一台设备上自己写给自己的小日记。离线贴纸替代了不现实的本地生图模型，真正的照片→卡通由可选的 Images Edits 调用完成。
 

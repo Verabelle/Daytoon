@@ -82,7 +82,7 @@ Focus is restored inside the topmost `.modal-layer` only; opening a modal from t
 
 ## Photo pipeline
 
-`web/platform.js.normalizePhoto(file)` checks MIME and 10 MB limit, decodes with `createImageBitmap` (fallback `<img>`), draws into a canvas with longest edge ≤ 960, and encodes WebP/JPEG. Nothing reads EXIF. A small colour histogram from a 40×40 sample provides up to four representative hex colours stored in `Photo.palette`; it is intentionally simple and not semantic recognition.
+`web/platform.js.normalizePhoto(file)` checks MIME and the per-photo upload limit (`MAX_PHOTO_BYTES`, 200 MB since commit 11), decodes with `createImageBitmap` (fallback `<img>`), draws into a canvas with longest edge ≤ 960, and encodes WebP/JPEG. The original file is never persisted; the limit only governs how large an upload the browser will decode before producing the small local copy. Nothing reads EXIF. A small colour histogram from a 40×40 sample provides up to four representative hex colours stored in `Photo.palette`; it is intentionally simple and not semantic recognition.
 
 `daytoon_add_photo` runs in MoonBit: max six, appends the photo, and if it is the first image guesses a motif from title+body and chooses the corresponding original sticker (`assets/demo-*.svg`) as the cover. Changing motif after that changes the sticker. Removing the main photo promotes the next image and selects its sticker anew; removing the final photo clears the cover. `daytoon_add_photo` is the only photo-mutation entry point; input and drop both feed it.
 
@@ -114,4 +114,4 @@ npm run build       # release JS to web/vendor/daytoon.js (ignored by git)
 npm run test:e2e    # 3 real-Chrome scenarios against local server + mocked Images Edits
 ```
 
-E2E uses fixed clock `2026-12-26T12:00:00+08:00` in Asia/Shanghai, covers: daily create/edit/dirty guard/delete confirmation, weekly create/edit, photo upload + offline stick + AI success (multipart/secret privacy), search keyboard flow, clear-all persistence, invalid import rejection, backup restore with photo and AI cover, reload durability. Every commit footer records the checks actually run for that milestone and references [the roadmap issue](https://github.com/Verabelle/Daytoon/issues/1).
+E2E uses fixed clock `2026-12-26T12:00:00+08:00` in Asia/Shanghai, covers: daily create/edit/dirty guard/delete confirmation, weekly create/edit, photo upload (including a valid >10 MB PNG), offline stick + AI success (multipart/secret privacy), search keyboard flow, clear-all persistence, invalid import rejection, backup restore with photo and AI cover, reload durability. Every commit footer records the checks actually run for that milestone and references [the roadmap issue](https://github.com/Verabelle/Daytoon/issues/1).

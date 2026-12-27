@@ -14,7 +14,13 @@ import { createServer as createNetServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deflateSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
+import {
+  MAX_PHOTO_BYTES,
+  MAX_PHOTO_MB,
+  validatePhotoFile,
+} from '../web/platform.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => path.join(root, 'tests', 'fixtures', name);
@@ -22,6 +28,48 @@ const tempDir = mkdtempSync(path.join(os.tmpdir(), 'daytoon-e2e-'));
 const exportPath = path.join(tempDir, 'exported-backup.json');
 const invalidPath = path.join(tempDir, 'invalid-backup.json');
 writeFileSync(invalidPath, '{"version":1,"entries":[{"id":"broken"}]}', 'utf8');
+
+const CRC_TABLE = new Uint32Array(256);
+for (let n = 0; n < 256; n += 1) {
+  let c = n;
+  for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  CRC_TABLE[n] = c >>> 0;
+}
+
+function crc32(buffer) {
+  let c = 0xffffffff;
+  for (const byte of buffer) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const typeBytes = Buffer.from(type, 'ascii');
+  const chunk = Buffer.alloc(12 + data.length);
+  chunk.writeUInt32BE(data.length, 0);
+  typeBytes.copy(chunk, 4);
+  data.copy(chunk, 8);
+  chunk.writeUInt32BE(crc32(Buffer.concat([typeBytes, data])), 8 + data.length);
+  return chunk;
+}
+
+/**
+ * A valid, deliberately uncompressed 2000×2000 RGB PNG (>10 MB). It proves a
+ * photo that the old limit rejected is now decoded and normalised locally.
+ */
+function makeLargeValidPng(width = 2000, height = 2000) {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bit depth
+  header[9] = 2; // RGB
+  const scanlines = Buffer.alloc((width * 3 + 1) * height);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk('IHDR', header),
+    pngChunk('IDAT', deflateSync(scanlines, { level: 0 })),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
 function findChrome() {
   const candidates = [
@@ -291,6 +339,14 @@ async function calendarFlow(browser, url, errors) {
 }
 
 async function photoAndAiFlow(browser, url, mock, errors) {
+  // Pure limits: exactly 200 MB is allowed; one byte more gets a clear error.
+  assert.equal(MAX_PHOTO_MB, 200);
+  assert.equal(MAX_PHOTO_BYTES, 200 * 1024 * 1024);
+  assert.doesNotThrow(() => validatePhotoFile({ type: 'image/jpeg', size: MAX_PHOTO_BYTES }));
+  assert.doesNotThrow(() => validatePhotoFile({ type: 'image/png', size: 50 * 1024 * 1024 }));
+  assert.throws(() => validatePhotoFile({ type: 'image/jpeg', size: MAX_PHOTO_BYTES + 1 }), /超过 200 MB/);
+  assert.throws(() => validatePhotoFile({ type: 'image/gif', size: 100 }), /只支持 JPG/);
+
   const { context, page } = await newPage(browser, errors);
   await openApp(page, url);
 
@@ -317,6 +373,24 @@ async function photoAndAiFlow(browser, url, mock, errors) {
   await page.locator('[data-date="2026-12-05"]').click();
   await page.getByRole('button', { name: /写这一天/ }).click();
   await page.waitForSelector('.editor-modal');
+  assert.match(await text(page, '.dropzone-copy small'), /200 MB/);
+
+  // A valid upload larger than the old 10 MB ceiling is accepted and shrunk.
+  const largePhoto = makeLargeValidPng();
+  assert.ok(largePhoto.length > 10 * 1024 * 1024);
+  assert.ok(largePhoto.length < MAX_PHOTO_BYTES);
+  await page.locator('#photo-files').setInputFiles({
+    name: 'large-photo.png',
+    mimeType: 'image/png',
+    buffer: largePhoto,
+  });
+  await page.waitForSelector('.photo-tile');
+  assert.equal(await text(page, '.photo-count'), '1/6');
+  assert.equal(await page.locator('.form-error').count(), 0);
+  await page.locator('.photo-remove').click();
+  await page.waitForFunction(() => document.querySelectorAll('.photo-tile').length === 0);
+  assert.equal(await text(page, '.photo-count'), '0/6');
+
   await page.locator('#editor-title').fill('AI 画下的奶茶');
   await page.locator('#editor-body').fill('把这张照片交给 AI，看看它会画成什么样子。');
   await page.locator('#photo-files').setInputFiles(fixture('milk-tea.png'));
@@ -376,7 +450,7 @@ async function photoAndAiFlow(browser, url, mock, errors) {
   assert.equal(raw.includes(mock.endpoint), false);
   assert.equal(raw.includes('第一口奶茶'), false);
   await context.close();
-  console.log('✓ photo upload, offline sticker, opt-in AI cover with mocked HTTP, private export');
+  console.log('✓ 200 MB photo limit (>10 MB upload accepted), offline sticker, opt-in AI cover with mocked HTTP, private export');
 }
 
 async function searchAndBackupFlow(browser, url, errors) {

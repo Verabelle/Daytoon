@@ -10,7 +10,9 @@
 const DB_NAME = 'daytoon-db';
 const STORE_NAME = 'kv';
 const SNAPSHOT_KEY = 'snapshot';
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+/** Per-photo upload limit. Stored copies are re-encoded far smaller anyway. */
+export const MAX_PHOTO_MB = 200;
+export const MAX_PHOTO_BYTES = MAX_PHOTO_MB * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = new Map([
   ['image/jpeg', 'jpg'],
   ['image/png', 'png'],
@@ -234,13 +236,23 @@ function extractPalette(source) {
 }
 
 /**
+ * Check the two rules that depend only on the selected file's metadata.
+ * Kept pure so the limits can also be exercised without a browser.
+ */
+export function validatePhotoFile(file) {
+  const mime = (file.type || '').toLowerCase();
+  if (!ALLOWED_PHOTO_TYPES.has(mime)) throw new PhotoError('只支持 JPG、PNG 或 WebP 图片。');
+  if (file.size > MAX_PHOTO_BYTES) {
+    throw new PhotoError(`这张照片超过 ${MAX_PHOTO_MB} MB，请换一张小一点的。`);
+  }
+}
+
+/**
  * Validate + normalise one upload in the browser. Longest edge <= 960 px,
  * stripped of EXIF, kept as a small local WebP/JPEG data URL.
  */
 export async function normalizePhoto(file) {
-  const mime = (file.type || '').toLowerCase();
-  if (!ALLOWED_PHOTO_TYPES.has(mime)) throw new PhotoError('只支持 JPG、PNG 或 WebP 图片。');
-  if (file.size > MAX_PHOTO_BYTES) throw new PhotoError('这张照片超过 10 MB，请换一张小一点的。');
+  validatePhotoFile(file);
   let image;
   try {
     image = await decodeFile(file);

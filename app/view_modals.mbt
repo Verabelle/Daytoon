@@ -108,7 +108,7 @@ fn render_editor_media(editor : EditorState) -> String {
     "<input id='photo-files' class='sr-only' type='file' accept='image/jpeg,image/png,image/webp' multiple data-photo-input='true'>",
   )
   b.write_string(
-    "<span class='dropzone-icon' aria-hidden='true'>＋</span><span class='dropzone-copy'><strong>拖入照片，或点击选择</strong><small>支持 JPG、PNG、WebP，单张不超过 10 MB。</small></span></label>",
+    "<span class='dropzone-icon' aria-hidden='true'>＋</span><span class='dropzone-copy'><strong>拖入照片，或点击选择</strong><small>支持 JPG、PNG、WebP，单张不超过 200 MB，保存时会自动压缩。</small></span></label>",
   )
   b.write_string("</div>")
   b.to_string()
