@@ -115,9 +115,52 @@ fn render_editor_media(editor : EditorState) -> String {
 }
 
 ///|
-/// Filled in by the AI cover commit; the offline wardrobe stands on its own.
-fn render_editor_ai_controls(_editor : EditorState) -> String {
-  ""
+fn ai_configured() -> Bool {
+  let ai = app_state.ai
+  ai.enabled &&
+  ai.endpoint.trim() != "" &&
+  ai.model.trim() != "" &&
+  ai.api_key.trim() != ""
+}
+
+///|
+fn render_editor_ai_controls(editor : EditorState) -> String {
+  let b = StringBuilder(capacity=3000)
+  b.write_string(
+    "<div class='ai-studio'><div class='ai-heading'><span class='ai-name'><span aria-hidden='true'>✦</span> AI 漫画</span>",
+  )
+  if editor.busy {
+    b.write_string("<span class='ai-state is-working'>正在画</span>")
+  } else if ai_configured() {
+    b.write_string("<span class='ai-state is-ready'>已开启</span>")
+  } else {
+    b.write_string("<span class='ai-state'>可选</span>")
+  }
+  b.write_string("</div>")
+  if editor.busy {
+    b.write_string(
+      "<div class='ai-busy' role='status'><span class='ai-wand' aria-hidden='true'>✦</span><span>AI 正在把主图变成一张小漫画，请稍等…</span></div>" +
+      "<button type='button' class='btn btn-ghost btn-ai' data-action='cancel-ai' data-focus='cancel-ai'>停止 AI 作画</button>",
+    )
+  } else if !ai_configured() {
+    b.write_string(
+      "<p class='ai-note'>默认使用免费的离线贴纸。想让 AI 来画？先在设置里接入一个支持 Images Edits 的服务。</p>" +
+      "<button type='button' class='ai-settings-link' data-action='open-settings' data-focus='open-ai-settings'><span aria-hidden='true'>✦</span> 去设置 AI 漫画</button>",
+    )
+  } else {
+    let disabled = if editor.photos.length() == 0 { " disabled" } else { "" }
+    b.write_string(
+      "<button type='button' class='btn btn-ai' data-action='generate-ai' data-focus='editor-generate-ai'\{disabled}><span aria-hidden='true'>✦</span> 用 AI 再画一张</button>" +
+      "<p class='ai-note'>会用主图在你的 API 地址生成 1 张图，可能产生费用。</p>",
+    )
+  }
+  if editor.ai_error != "" {
+    b.write_string(
+      "<p class='form-error ai-error' role='alert'>\{escape_html(editor.ai_error)}</p>",
+    )
+  }
+  b.write_string("</div>")
+  b.to_string()
 }
 
 ///|
@@ -231,11 +274,6 @@ fn render_editor(editor : EditorState) -> String {
     "<textarea class='textarea' id='editor-body' name='body' rows='8' maxlength='5000' placeholder='\{body_placeholder}' data-field='body' data-focus='editor-body'>\{escape_html(editor.body)}</textarea>",
   )
   b.write_string("</div>")
-  if editor.ai_error != "" {
-    b.write_string(
-      "<p class='form-error' role='alert'>\{escape_html(editor.ai_error)}</p>",
-    )
-  }
   if editor.error != "" {
     b.write_string(
       "<p class='form-error' role='alert'>\{escape_html(editor.error)}</p>",
@@ -258,7 +296,106 @@ fn render_editor(editor : EditorState) -> String {
 
 ///|
 fn render_settings() -> String {
-  ""
+  let draft = app_state.settings_draft
+  let b = StringBuilder(capacity=15_000)
+  b.write_string(
+    "<div class='modal-layer settings-layer' data-overlay='settings'>",
+  )
+  b.write_string(
+    "<div class='modal-backdrop' data-action='close-settings' aria-hidden='true'></div>",
+  )
+  b.write_string(
+    "<section class='modal-card settings-modal' role='dialog' aria-modal='true' aria-labelledby='settings-heading' tabindex='-1'>",
+  )
+  b.write_string(
+    "<header class='modal-head'><div><p class='modal-kicker'>YOUR LITTLE STUDIO</p><h2 id='settings-heading'>设置</h2>",
+  )
+  b.write_string(
+    "<p class='settings-sub'>调好画画的工具，然后继续写今天。</p></div>",
+  )
+  b.write_string(
+    "<button type='button' class='modal-close' data-action='close-settings' data-focus='settings-close' aria-label='关闭设置'><span aria-hidden='true'>×</span></button></header>",
+  )
+  b.write_string("<form class='settings-form' data-form='settings' novalidate>")
+  b.write_string("<section class='settings-section'>")
+  b.write_string(
+    "<div class='settings-section-head'><div><p class='section-kicker'>OPTIONAL · AI COMICS</p><h3>AI 漫画</h3></div>",
+  )
+  b.write_string(
+    if draft.enabled {
+      "<span class='settings-state is-on'>已开启</span>"
+    } else {
+      "<span class='settings-state'>仅离线</span>"
+    },
+  )
+  b.write_string("</div>")
+  b.write_string(
+    "<p class='settings-intro'>默认使用免费的离线贴纸。想让封面多一种手绘感，可以接入兼容 OpenAI Images Edits 的服务。</p>",
+  )
+  let checked = if draft.enabled { " checked" } else { "" }
+  b.write_string(
+    "<label class='switch-row' for='ai-enabled'><input class='switch-input' id='ai-enabled' name='enabled' type='checkbox'\{checked}><span class='switch-track' aria-hidden='true'><span></span></span><span class='switch-text'>启用 AI 漫画</span></label>",
+  )
+  b.write_string(
+    "<p class='field-helper switch-helper'>关闭时不会发出任何 AI 请求。</p>",
+  )
+  b.write_string(
+    "<div class='field'><label class='field-label' for='ai-endpoint'>API 地址</label>",
+  )
+  b.write_string(
+    "<input class='input settings-input' id='ai-endpoint' name='endpoint' type='url' value='\{escape_html(draft.endpoint)}' placeholder='https://api.openai.com/v1/images/edits' spellcheck='false' autocomplete='off' data-autofocus='true'>",
+  )
+  b.write_string(
+    "<p class='field-helper'>请填写完整的 Images Edits 地址；远程地址需使用 https，且服务要允许浏览器跨域访问。</p></div>",
+  )
+  b.write_string(
+    "<div class='field'><label class='field-label' for='ai-model'>模型</label>",
+  )
+  b.write_string(
+    "<input class='input settings-input' id='ai-model' name='model' type='text' value='\{escape_html(draft.model)}' placeholder='gpt-image-1' spellcheck='false' autocomplete='off'></div>",
+  )
+  b.write_string(
+    "<div class='field'><div class='field-label-row'><label class='field-label' for='ai-key'>API 密钥</label>",
+  )
+  b.write_string(
+    "<button type='button' class='key-reveal' id='key-reveal' aria-pressed='false' aria-controls='ai-key'>显示</button></div>",
+  )
+  b.write_string(
+    "<input class='input settings-input' id='ai-key' name='api_key' type='password' value='\{escape_html(draft.api_key)}' placeholder='sk-…' spellcheck='false' autocomplete='off'>",
+  )
+  b.write_string(
+    "<p class='field-helper'>只保存在这个浏览器里（未加密），生成时直接发送到你填写的 API 地址，不会写入手帐或备份。</p></div>",
+  )
+  b.write_string(
+    "<div class='field'><label class='field-label' for='ai-prompt'>画风提示词</label>",
+  )
+  b.write_string(
+    "<textarea class='textarea prompt-input' id='ai-prompt' name='prompt' rows='3' maxlength='1200'>\{escape_html(draft.prompt)}</textarea>",
+  )
+  b.write_string(
+    "<p class='field-helper'>描述你想要的画风；留空会使用默认提示词。</p></div>",
+  )
+  b.write_string(
+    "<div class='privacy-note'><span aria-hidden='true'>✦</span><p>使用 AI 时，主图会发送到你填写的 API 地址，不会发送正文、标题、心情或其他照片。</p></div>",
+  )
+  if app_state.settings_error != "" {
+    b.write_string(
+      "<p class='form-error' role='alert'>\{escape_html(app_state.settings_error)}</p>",
+    )
+  }
+  b.write_string("<footer class='settings-foot'>")
+  if app_state.ai.api_key != "" {
+    b.write_string(
+      "<button type='button' class='text-action' data-action='clear-ai-key' data-focus='clear-ai-key'>清除密钥</button>",
+    )
+  } else {
+    b.write_string("<span></span>")
+  }
+  b.write_string(
+    "<div class='settings-actions'><button type='button' class='btn btn-ghost' data-action='close-settings' data-focus='settings-cancel'>取消</button><button type='submit' class='btn btn-primary' data-focus='settings-save'>保存设置</button></div></footer>",
+  )
+  b.write_string("</section></form></section></div>")
+  b.to_string()
 }
 
 ///|

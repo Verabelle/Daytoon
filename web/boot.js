@@ -2,6 +2,8 @@
 // markup live in MoonBit (app/*.mbt), compiled to ./vendor/daytoon.js.
 import * as daytoon from './vendor/daytoon.js';
 import {
+  AiError,
+  generateAiImage,
   loadSnapshot,
   normalizePhoto,
   PhotoError,
@@ -14,6 +16,8 @@ import {
 const root = document.getElementById('app');
 let saveChain = Promise.resolve();
 let started = false;
+let aiJob = null;
+let aiJobSeq = 0;
 
 function byFocusKey(key) {
   if (!key) return null;
@@ -87,6 +91,74 @@ function syncEditor() {
   daytoon.daytoon_sync_editor(JSON.stringify({ title, body }));
 }
 
+function syncSettings() {
+  const form = root.querySelector('form[data-form="settings"]');
+  if (!form) return;
+  const read = (name) => form.querySelector(`[name="${name}"]`);
+  daytoon.daytoon_sync_settings(JSON.stringify({
+    enabled: Boolean(read('enabled')?.checked),
+    endpoint: read('endpoint')?.value ?? '',
+    model: read('model')?.value ?? '',
+    api_key: read('api_key')?.value ?? '',
+    prompt: read('prompt')?.value ?? '',
+  }));
+}
+
+function syncForms() {
+  syncEditor();
+  syncSettings();
+}
+
+function cancelAi() {
+  aiJobSeq += 1;
+  if (!aiJob) return;
+  const job = aiJob;
+  aiJob = null;
+  clearTimeout(job.timer);
+  job.controller.abort();
+}
+
+async function startAi(requestJson) {
+  cancelAi();
+  let request;
+  try {
+    request = JSON.parse(requestJson);
+  } catch {
+    return;
+  }
+  const controller = new AbortController();
+  const job = {
+    id: aiJobSeq,
+    controller,
+    timedOut: false,
+    timer: setTimeout(() => {
+      job.timedOut = true;
+      controller.abort();
+    }, 90_000),
+  };
+  aiJob = job;
+  try {
+    const cover = await generateAiImage(request, controller.signal);
+    if (aiJob !== job) return;
+    clearTimeout(job.timer);
+    aiJob = null;
+    syncForms();
+    dispatch('ai-success', cover);
+  } catch (error) {
+    if (aiJob !== job) return;
+    clearTimeout(job.timer);
+    aiJob = null;
+    syncForms();
+    if (error?.name === 'AbortError') {
+      if (job.timedOut) dispatch('ai-error', '等了太久，AI 还没画完。');
+    } else {
+      const message = error instanceof AiError ? error.message : '服务出了点问题，请稍后再试。';
+      if (!(error instanceof AiError)) console.error('Daytoon AI request failed', error);
+      dispatch('ai-error', message);
+    }
+  }
+}
+
 function dispatch(action, payload = '') {
   const previous = captureFocus();
   let html;
@@ -98,6 +170,9 @@ function dispatch(action, payload = '') {
   }
   show(html, previous);
   queuePersist();
+  if (!root.querySelector('.editor-layer') && aiJob) cancelAi();
+  const aiRequest = daytoon.daytoon_ai_request();
+  if (aiRequest) void startAi(aiRequest);
 }
 
 async function ingestPhotos(fileList) {
@@ -165,9 +240,20 @@ async function boot() {
 }
 
 root.addEventListener('click', (event) => {
+  const reveal = event.target.closest('#key-reveal');
+  if (reveal) {
+    const input = root.querySelector('#ai-key');
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    reveal.textContent = show ? '隐藏' : '显示';
+    reveal.setAttribute('aria-pressed', show ? 'true' : 'false');
+    return;
+  }
   const trigger = event.target.closest('[data-action]');
   if (!trigger || !root.contains(trigger) || trigger.disabled) return;
-  syncEditor();
+  if (trigger.dataset.action === 'cancel-ai') cancelAi();
+  syncForms();
   dispatch(trigger.dataset.action, trigger.dataset.value || '');
 });
 
@@ -178,6 +264,9 @@ root.addEventListener('submit', (event) => {
   if (form.dataset.form === 'editor') {
     syncEditor();
     dispatch('save-editor', '');
+  } else if (form.dataset.form === 'settings') {
+    syncSettings();
+    dispatch('save-settings', '');
   }
 });
 
@@ -216,11 +305,15 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (root.querySelector('.confirm-layer')) {
       event.preventDefault();
-      syncEditor();
+      syncForms();
       dispatch('confirm-no', '');
+    } else if (root.querySelector('.settings-layer')) {
+      event.preventDefault();
+      syncForms();
+      dispatch('close-settings', '');
     } else if (root.querySelector('.editor-layer')) {
       event.preventDefault();
-      syncEditor();
+      syncForms();
       dispatch('close-editor', '');
     }
   }

@@ -128,6 +128,41 @@ pub fn daytoon_add_photo(raw : String) -> String {
 }
 
 ///|
+#derive(ToJson)
+priv struct AiRequest {
+  endpoint : String
+  model : String
+  prompt : String
+  api_key : String
+  image : String
+}
+
+///|
+/// The browser asks for this only after the user explicitly chose "用 AI 再画
+/// 一张". Only the main photo, the saved endpoint/model, and the style prompt
+/// leave the device; title, body, mood and other photos never do.
 fn build_ai_request() -> String {
-  ""
+  match app_state.editor {
+    Some(editor) =>
+      if editor.busy &&
+        editor.photos.length() > 0 &&
+        app_state.ai.enabled &&
+        app_state.ai.api_key.trim() != "" {
+        let request : AiRequest = {
+          endpoint: app_state.ai.endpoint.trim().to_owned(),
+          model: app_state.ai.model.trim().to_owned(),
+          prompt: if app_state.ai.prompt.trim() == "" {
+            default_ai_config().prompt
+          } else {
+            app_state.ai.prompt.trim().to_owned()
+          },
+          api_key: app_state.ai.api_key.trim().to_owned(),
+          image: editor.photos[0].url,
+        }
+        @json.ToJson::to_json(request).stringify()
+      } else {
+        ""
+      }
+    None => ""
+  }
 }

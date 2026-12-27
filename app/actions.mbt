@@ -226,8 +226,7 @@ fn editor_is_dirty() -> Bool {
         editor.body != "" ||
         editor.photos.length() > 0 ||
         editor.cover != "" ||
-        editor.mood != "" ||
-        editor.ai_error != ""
+        editor.mood != ""
       } else {
         match @core.find_entry_by_id(app_state.entries, editor.original_id) {
           Some(original) =>
@@ -537,6 +536,52 @@ fn dispatch_action(action : String, payload : String, now : String) -> String {
           editor.error = ""
           editor.ai_error = ""
           refresh_local_cover(editor)
+        }
+        None => ()
+      }
+    "generate-ai" =>
+      match app_state.editor {
+        Some(editor) => {
+          editor.error = ""
+          editor.ai_error = ""
+          if editor.photos.length() == 0 {
+            editor.ai_error = "先加一张今天的照片，再让 AI 来画。"
+          } else if !app_state.ai.enabled ||
+            app_state.ai.api_key.trim() == "" ||
+            app_state.ai.endpoint.trim() == "" ||
+            app_state.ai.model.trim() == "" {
+            editor.ai_error = "还没有配置好 AI，请先到设置里启用并填写密钥。"
+          } else {
+            editor.busy = true
+          }
+        }
+        None => ()
+      }
+    "cancel-ai" =>
+      match app_state.editor {
+        Some(editor) => {
+          editor.busy = false
+          editor.ai_error = ""
+        }
+        None => ()
+      }
+    "ai-success" =>
+      match app_state.editor {
+        Some(editor) =>
+          if editor.busy {
+            editor.cover = payload
+            editor.cover_source = "ai"
+            editor.busy = false
+            editor.ai_error = ""
+            app_state.flash = "AI 漫画已贴进封面，记得保存手帐。"
+          }
+        None => ()
+      }
+    "ai-error" =>
+      match app_state.editor {
+        Some(editor) => {
+          editor.busy = false
+          editor.ai_error = payload
         }
         None => ()
       }
